@@ -1,0 +1,367 @@
+{% comment %}
+Ring Quiz Webhook Handler
+This handles the quiz submission and creates customer records
+Place this in your theme's snippets folder and call from a webhook endpoint
+{% endcomment %}
+
+<script>
+// Ring Quiz Webhook Handler for Shopify Integration
+class RingQuizWebhook {
+  constructor() {
+    this.quizData = {};
+    this.customerData = {};
+    this.recommendation = {};
+  }
+
+  // Process quiz submission
+  async processSubmission(email, answers) {
+    try {
+      // 1. Generate recommendation
+      this.recommendation = this.calculateRecommendation(answers);
+      
+      // 2. Create or update Shopify customer
+      await this.createCustomer(email);
+      
+      // 3. Send to Klaviyo
+      await this.sendToKlaviyo(email, this.recommendation);
+      
+      // 4. Send email with results
+      await this.sendResultsEmail(email, this.recommendation);
+      
+      // 5. Store results with token
+      const token = this.generateToken();
+      await this.storeResults(token, {
+        email: email,
+        answers: answers,
+        recommendation: this.recommendation,
+        timestamp: new Date().toISOString()
+      });
+      
+      return { success: true, token: token };
+      
+    } catch (error) {
+      console.error('Quiz processing error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // Calculate ring recommendation based on answers
+  calculateRecommendation(answers) {
+    // Ring style mapping
+    const styleMap = {
+      traditional: { style: "Classic Solitaire", description: "Timeless elegance with a single diamond" },
+      modern: { style: "Contemporary Halo", description: "Modern design with center stone surrounded by diamonds" },
+      artistic: { style: "Vintage Art Deco", description: "Unique geometric patterns with artistic flair" },
+      sophisticated: { style: "Three-Stone", description: "Elegant design representing past, present, and future" }
+    };
+
+    // Metal mapping based on skin tone
+    const metalMap = {
+      fair: { metal: "White Gold", description: "Complements cool undertones beautifully" },
+      medium: { metal: "Rose Gold", description: "Warm pink tones that enhance medium skin" },
+      tan: { metal: "Yellow Gold", description: "Classic gold that enhances warm undertones" },
+      deep: { metal: "Platinum", description: "Luxurious and durable, stunning on all skin tones" }
+    };
+
+    // Stone mapping based on color preference
+    const stoneMap = {
+      neutral: { stone: "Diamond", description: "Classic brilliance that goes with everything" },
+      warm: { stone: "Morganite", description: "Soft peach-pink stone with romantic warmth" },
+      cool: { stone: "Sapphire", description: "Deep blue sophistication with royal elegance" },
+      vibrant: { stone: "Emerald", description: "Rich green stone that makes a bold statement" }
+    };
+
+    const personalityType = answers.personality_type || 'traditional';
+    const skinTone = answers.skin_tone || 'fair';
+    const colorPref = answers.color_preference || 'neutral';
+    const attentionPref = answers.attention_preference || 'subtle';
+
+    const styleInfo = styleMap[personalityType];
+    const metalInfo = metalMap[skinTone];
+    const stoneInfo = stoneMap[colorPref];
+
+    // Determine stone size based on attention preference
+    let stoneSize = "1.0 carat";
+    if (attentionPref === "loves_attention") stoneSize = "1.5-2.0 carat";
+    else if (attentionPref === "some_attention") stoneSize = "1.0-1.25 carat";
+    else if (attentionPref === "subtle") stoneSize = "0.75-1.0 carat";
+    else stoneSize = "0.5-0.75 carat";
+
+    // Personality profiles
+    const personalityProfiles = {
+      traditional: {
+        title: "The Timeless Romantic",
+        description: "Values lasting beauty and classic elegance. Appreciates things that have stood the test of time and believes in the power of tradition.",
+        traits: ["Classic", "Elegant", "Traditional", "Romantic"]
+      },
+      modern: {
+        title: "The Contemporary Trendsetter",
+        description: "Loves staying current with styles and appreciates innovative designs. Confident and enjoys modern aesthetics.",
+        traits: ["Modern", "Trendy", "Confident", "Fashion-Forward"]
+      },
+      artistic: {
+        title: "The Creative Soul",
+        description: "Unique and values self-expression through beautiful, artistic pieces. Appreciates creativity and one-of-a-kind designs.",
+        traits: ["Creative", "Unique", "Artistic", "Expressive"]
+      },
+      sophisticated: {
+        title: "The Refined Connoisseur",
+        description: "Has impeccable taste and appreciates luxury and quality. Prefers subtle elegance over flashy displays.",
+        traits: ["Sophisticated", "Elegant", "Refined", "Quality-Focused"]
+      }
+    };
+
+    return {
+      ringName: `${styleInfo.style} in ${metalInfo.metal}`,
+      style: styleInfo.style,
+      personalityMatch: personalityProfiles[personalityType].title,
+      stone: `${stoneSize} ${stoneInfo.stone}`,
+      stoneDescription: stoneInfo.description,
+      metal: metalInfo.metal,
+      metalDescription: metalInfo.description,
+      setting: styleInfo.style,
+      settingDescription: styleInfo.description,
+      image: this.getProductImage(styleInfo.style, metalInfo.metal),
+      priceRange: "$2,500 - $8,500",
+      personalityProfile: personalityProfiles[personalityType],
+      reasoning: [
+        {
+          aspect: "Style Choice",
+          explanation: `The ${styleInfo.style} perfectly matches their ${personalityType} personality, offering the right balance of elegance and personal expression.`
+        },
+        {
+          aspect: "Metal Selection",
+          explanation: `${metalInfo.metal} was chosen to complement their skin tone - ${metalInfo.description.toLowerCase()}.`
+        },
+        {
+          aspect: "Stone Selection",
+          explanation: `${stoneInfo.stone} reflects their color preferences and personality, providing ${stoneInfo.description.toLowerCase()}.`
+        },
+        {
+          aspect: "Size Consideration",
+          explanation: `The ${stoneSize} stone size aligns with their comfort level regarding attention and lifestyle preferences.`
+        }
+      ],
+      shoppingTips: [
+        "Consider having the ring professionally sized for the perfect fit",
+        "Ask about certification for the center stone to ensure quality and authenticity",
+        "Inquire about warranty and maintenance services for long-term care",
+        "Consider the setting's durability for their lifestyle and daily activities",
+        "Ask to see the ring in different lighting conditions before making a final decision"
+      ]
+    };
+  }
+
+  // Create Shopify customer
+  async createCustomer(email) {
+    try {
+      const customerData = {
+        customer: {
+          email: email,
+          tags: "ring-quiz-participant",
+          note: `Completed ring quiz on ${new Date().toISOString()}`,
+          marketing_opt_in_level: "single_opt_in"
+        }
+      };
+
+      const response = await fetch('/admin/api/2023-01/customers.json', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Shopify-Access-Token': '{{ settings.shopify_admin_token }}'
+        },
+        body: JSON.stringify(customerData)
+      });
+
+      if (response.ok) {
+        this.customerData = await response.json();
+        return this.customerData;
+      } else {
+        // Customer might already exist, try to find them
+        const existingResponse = await fetch(`/admin/api/2023-01/customers/search.json?query=email:${email}`, {
+          headers: {
+            'X-Shopify-Access-Token': '{{ settings.shopify_admin_token }}'
+          }
+        });
+        
+        if (existingResponse.ok) {
+          const existingData = await existingResponse.json();
+          if (existingData.customers && existingData.customers.length > 0) {
+            this.customerData = { customer: existingData.customers[0] };
+            return this.customerData;
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error creating customer:', error);
+    }
+  }
+
+  // Send data to Klaviyo
+  async sendToKlaviyo(email, recommendation) {
+    try {
+      const klaviyoData = {
+        token: '{{ settings.klaviyo_public_key }}',
+        event: 'Ring Quiz Completed',
+        customer_properties: {
+          $email: email
+        },
+        properties: {
+          ring_style: recommendation.style,
+          metal_type: recommendation.metal,
+          stone_type: recommendation.stone,
+          personality_type: recommendation.personalityMatch,
+          price_range: recommendation.priceRange,
+          quiz_completion_date: new Date().toISOString()
+        }
+      };
+
+      const response = await fetch('https://a.klaviyo.com/api/track', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(klaviyoData)
+      });
+
+      return response.ok;
+    } catch (error) {
+      console.error('Error sending to Klaviyo:', error);
+      return false;
+    }
+  }
+
+  // Send results email
+  async sendResultsEmail(email, recommendation) {
+    try {
+      // Use Shopify's notification system or external email service
+      const emailData = {
+        to: email,
+        subject: "Your Perfect Ring Match Results 💍",
+        html: this.generateEmailTemplate(recommendation)
+      };
+
+      // This would need to be implemented based on your email service
+      // For now, we'll just log that an email should be sent
+      console.log('Email should be sent to:', email);
+      return true;
+    } catch (error) {
+      console.error('Error sending email:', error);
+      return false;
+    }
+  }
+
+  // Generate email template
+  generateEmailTemplate(recommendation) {
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Your Perfect Ring Match</title>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          .header { background: linear-gradient(135deg, #e11d48, #d97706); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+          .content { background: white; padding: 30px; border: 1px solid #e5e7eb; }
+          .ring-info { background: #f9fafb; padding: 20px; border-radius: 10px; margin: 20px 0; }
+          .cta-button { background: linear-gradient(135deg, #e11d48, #d97706); color: white; padding: 15px 30px; text-decoration: none; border-radius: 25px; display: inline-block; font-weight: bold; margin: 20px 0; }
+          .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 14px; color: #666; border-radius: 0 0 10px 10px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>💍 Your Perfect Ring Match</h1>
+            <p>Personalized just for you</p>
+          </div>
+          
+          <div class="content">
+            <h2>Your Recommendation: ${recommendation.ringName}</h2>
+            
+            <div class="ring-info">
+              <h3>${recommendation.personalityMatch}</h3>
+              <p>${recommendation.personalityProfile.description}</p>
+              
+              <h4>Why This Ring?</h4>
+              <ul>
+                ${recommendation.reasoning.map(r => `<li><strong>${r.aspect}:</strong> ${r.explanation}</li>`).join('')}
+              </ul>
+              
+              <h4>Specifications:</h4>
+              <ul>
+                <li><strong>Stone:</strong> ${recommendation.stone}</li>
+                <li><strong>Metal:</strong> ${recommendation.metal}</li>
+                <li><strong>Setting:</strong> ${recommendation.setting}</li>
+                <li><strong>Price Range:</strong> ${recommendation.priceRange}</li>
+              </ul>
+            </div>
+            
+            <div style="text-align: center;">
+              <a href="{{ shop.url }}/pages/ring-results?token=RESULTS_TOKEN" class="cta-button">
+                View Full Results & Book Consultation
+              </a>
+            </div>
+            
+            <h4>Shopping Tips:</h4>
+            <ul>
+              ${recommendation.shoppingTips.map(tip => `<li>${tip}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div class="footer">
+            <p>Ready to find your perfect ring? <a href="{{ settings.showroom_booking_link }}">Book a consultation</a> with our experts.</p>
+            <p>© {{ "now" | date: "%Y" }} {{ shop.name }}. All rights reserved.</p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  // Generate unique token for results
+  generateToken() {
+    return Math.random().toString(36).substring(2) + Date.now().toString(36);
+  }
+
+  // Store results (you'll need to implement storage - could use metafields, external DB, etc.)
+  async storeResults(token, data) {
+    // Store in localStorage for demo, but you'd want proper database storage
+    localStorage.setItem(`ring_quiz_${token}`, JSON.stringify(data));
+    return true;
+  }
+
+  // Get product image based on style and metal
+  getProductImage(style, metal) {
+    // Map to actual product images in your Shopify store
+    const imageMap = {
+      "Classic Solitaire": "{{ 'ring-solitaire.jpg' | asset_url }}",
+      "Contemporary Halo": "{{ 'ring-halo.jpg' | asset_url }}",
+      "Vintage Art Deco": "{{ 'ring-vintage.jpg' | asset_url }}",
+      "Three-Stone": "{{ 'ring-three-stone.jpg' | asset_url }}"
+    };
+    
+    return imageMap[style] || "{{ 'ring-placeholder.jpg' | asset_url }}";
+  }
+}
+
+// Initialize webhook handler
+window.RingQuizWebhook = new RingQuizWebhook();
+
+// Handle form submissions
+document.addEventListener('DOMContentLoaded', function() {
+  // Expose functions globally for the quiz page
+  window.submitRingQuiz = async function(email, answers) {
+    return await window.RingQuizWebhook.processSubmission(email, answers);
+  };
+
+  window.getQuizResults = async function(token) {
+    // Retrieve stored results
+    const stored = localStorage.getItem(`ring_quiz_${token}`);
+    if (stored) {
+      return { success: true, recommendation: JSON.parse(stored).recommendation };
+    }
+    return { success: false, error: 'Results not found' };
+  };
+});
+</script>

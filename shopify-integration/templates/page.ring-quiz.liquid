@@ -1,0 +1,548 @@
+{% comment %}
+Ring Match Quiz - Main Quiz Page
+Add this as a new page template in your Shopify theme
+{% endcomment %}
+
+<div id="ring-quiz-app" class="ring-quiz-container">
+  <style>
+    .ring-quiz-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 50%, #fef7cd 100%);
+      padding: 2rem 1rem;
+    }
+    
+    .quiz-header {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      text-align: center;
+    }
+    
+    .quiz-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    
+    .quiz-title {
+      font-size: 2.5rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .quiz-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+    
+    .quiz-progress {
+      height: 8px;
+      background: #e5e7eb;
+      position: relative;
+    }
+    
+    .quiz-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e11d48, #d97706);
+      transition: width 0.3s ease;
+    }
+    
+    .question-header {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, #fef2f2, #fef7cd);
+    }
+    
+    .question-number {
+      width: 4rem;
+      height: 4rem;
+      background: linear-gradient(135deg, #fef2f2, #fef7cd);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #e11d48;
+      border: 3px solid #e11d48;
+    }
+    
+    .question-title {
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+    
+    .question-description {
+      color: #6b7280;
+      font-size: 1.1rem;
+    }
+    
+    .question-options {
+      padding: 2rem;
+    }
+    
+    .option-item {
+      margin-bottom: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 15px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .option-item:hover {
+      border-color: #fda4af;
+      background: rgba(254, 242, 242, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    .option-item.selected {
+      border-color: #e11d48;
+      background: rgba(254, 242, 242, 0.8);
+    }
+    
+    .option-label {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+    
+    .option-description {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    
+    .quiz-navigation {
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e5e7eb;
+    }
+    
+    .quiz-btn {
+      padding: 0.75rem 2rem;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      font-size: 1rem;
+    }
+    
+    .quiz-btn-primary {
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      color: white;
+    }
+    
+    .quiz-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(225, 29, 72, 0.3);
+    }
+    
+    .quiz-btn-secondary {
+      background: white;
+      border: 2px solid #e5e7eb;
+      color: #6b7280;
+    }
+    
+    .quiz-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .email-section {
+      background: linear-gradient(135deg, #111827, #374151);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    
+    .email-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    
+    .email-description {
+      color: #d1d5db;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+    
+    .email-form {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    .email-input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+    
+    .results-section {
+      display: none;
+    }
+    
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+    }
+    
+    .spinner {
+      border: 4px solid #f3f4f6;
+      border-top: 4px solid #e11d48;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .progress-text {
+      text-align: center;
+      color: #6b7280;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+  </style>
+
+  <!-- Quiz Header -->
+  <div class="quiz-header">
+    <div class="quiz-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+        <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+        <path d="M11 3 8 9l4 13 4-13-3-6"/>
+      </svg>
+      <h1 class="quiz-title">Ring Match Quiz</h1>
+    </div>
+    <p style="color: #6b7280; font-size: 1.1rem;">Discover the perfect engagement ring based on personality</p>
+  </div>
+
+  <!-- Quiz Container -->
+  <div class="quiz-card">
+    <!-- Progress Bar -->
+    <div class="quiz-progress">
+      <div class="quiz-progress-bar" id="progressBar" style="width: 12.5%"></div>
+    </div>
+    <div class="progress-text">
+      <span id="currentStep">1</span> of 9 • <span id="progressPercent">11%</span> Complete
+    </div>
+
+    <!-- Question Section -->
+    <div id="questionSection">
+      <div class="question-header">
+        <div class="question-number" id="questionNumber">1</div>
+        <h2 class="question-title" id="questionTitle">How would you describe your partner's overall personality?</h2>
+        <p class="question-description" id="questionDescription">Think about how they interact with the world around them</p>
+      </div>
+
+      <div class="question-options" id="questionOptions">
+        <!-- Options will be populated by JavaScript -->
+      </div>
+
+      <div class="quiz-navigation">
+        <button class="quiz-btn quiz-btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>
+          ← Previous
+        </button>
+        <button class="quiz-btn quiz-btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+          Next →
+        </button>
+      </div>
+    </div>
+
+    <!-- Email Collection Section -->
+    <div id="emailSection" class="email-section" style="display: none;">
+      <h2 class="email-title">Get Your Personalized Results</h2>
+      <p class="email-description">
+        Enter your email to receive your detailed ring recommendation and connect with our expert jewelers for a personalized consultation.
+      </p>
+      <form class="email-form" onsubmit="submitEmail(event)">
+        <input 
+          type="email" 
+          class="email-input" 
+          id="emailInput" 
+          placeholder="Enter your email address" 
+          required 
+        />
+        <button type="submit" class="quiz-btn quiz-btn-primary" style="width: 100%;">
+          Get My Results →
+        </button>
+      </form>
+    </div>
+
+    <!-- Loading Section -->
+    <div id="loadingSection" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Creating your personalized ring recommendation...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Quiz Questions Data
+const quizQuestions = [
+  {
+    id: "personality_type",
+    question: "How would you describe your partner's overall personality?",
+    description: "Think about how they interact with the world around them",
+    options: [
+      { label: "Classic and Traditional", value: "traditional", description: "Appreciates timeless elegance, values heritage and established ways" },
+      { label: "Modern and Trendy", value: "modern", description: "Loves contemporary styles, follows current trends and innovations" },
+      { label: "Artistic and Unique", value: "artistic", description: "Values creativity, uniqueness, and self-expression" },
+      { label: "Sophisticated and Elegant", value: "sophisticated", description: "Refined taste, appreciates luxury and subtle beauty" }
+    ]
+  },
+  {
+    id: "social_preference",
+    question: "How does your partner prefer to celebrate special occasions?",
+    description: "This helps us understand their comfort with attention and display",
+    options: [
+      { label: "Big, Grand Celebrations", value: "grand", description: "Loves being the center of attention, enjoys elaborate parties" },
+      { label: "Intimate Gatherings", value: "intimate", description: "Prefers smaller groups, meaningful conversations with close friends" },
+      { label: "Private, Just Us Two", value: "private", description: "Values personal moments, prefers quiet and romantic settings" },
+      { label: "Spontaneous Adventures", value: "adventurous", description: "Likes surprises, unique experiences, and unconventional celebrations" }
+    ]
+  },
+  {
+    id: "style_preference",
+    question: "Which best describes your partner's fashion sense?",
+    description: "Their clothing style often reflects their jewelry preferences",
+    options: [
+      { label: "Minimalist and Clean", value: "minimalist", description: "Simple lines, neutral colors, quality over quantity" },
+      { label: "Bold and Statement-Making", value: "bold", description: "Eye-catching pieces, vibrant colors, loves to stand out" },
+      { label: "Romantic and Feminine", value: "romantic", description: "Soft textures, floral patterns, delicate details" },
+      { label: "Edgy and Alternative", value: "edgy", description: "Unique pieces, mixed metals, unconventional combinations" }
+    ]
+  },
+  {
+    id: "lifestyle",
+    question: "What best describes your partner's lifestyle?",
+    description: "This affects the practical aspects of ring choice",
+    options: [
+      { label: "Active and Outdoorsy", value: "active", description: "Enjoys sports, hiking, working with hands, needs durable pieces" },
+      { label: "Professional and Polished", value: "professional", description: "Office environment, formal meetings, appreciates classic elegance" },
+      { label: "Creative and Artistic", value: "creative", description: "Works in arts, values self-expression, appreciates unique designs" },
+      { label: "Social and Glamorous", value: "glamorous", description: "Attends events, enjoys luxury, comfortable being noticed" }
+    ]
+  },
+  {
+    id: "attention_preference",
+    question: "How does your partner feel about being the center of attention?",
+    description: "This influences the size and prominence of the stone",
+    options: [
+      { label: "Loves Being Noticed", value: "loves_attention", description: "Confident, enjoys compliments, comfortable with large statement pieces" },
+      { label: "Enjoys Some Attention", value: "some_attention", description: "Appreciates beauty but prefers moderate recognition" },
+      { label: "Prefers Subtlety", value: "subtle", description: "Values understated elegance, prefers pieces that whisper rather than shout" },
+      { label: "Very Private Person", value: "private", description: "Dislikes attention, prefers meaningful pieces that are personally significant" }
+    ]
+  },
+  {
+    id: "skin_tone",
+    question: "What best describes your partner's skin tone?",
+    description: "This helps determine the most flattering metal color",
+    options: [
+      { label: "Fair/Light Skin", value: "fair", description: "Light complexion, often looks great in silver tones" },
+      { label: "Medium/Olive Skin", value: "medium", description: "Medium complexion with warm or cool undertones" },
+      { label: "Tan/Golden Skin", value: "tan", description: "Warm, golden complexion that complements gold beautifully" },
+      { label: "Deep/Dark Skin", value: "deep", description: "Rich, deep complexion that looks stunning with both warm and cool metals" }
+    ]
+  },
+  {
+    id: "color_preference",
+    question: "What's your partner's favorite type of colors?",
+    description: "This influences the gemstone selection",
+    options: [
+      { label: "Classic and Neutral", value: "neutral", description: "Whites, creams, grays, timeless and versatile" },
+      { label: "Warm and Rich", value: "warm", description: "Golds, roses, warm reds, cozy and inviting" },
+      { label: "Cool and Serene", value: "cool", description: "Blues, greens, purples, calming and sophisticated" },
+      { label: "Vibrant and Bold", value: "vibrant", description: "Bright colors, high contrast, energetic and exciting" }
+    ]
+  },
+  {
+    id: "value_priority",
+    question: "What matters most to your partner when it comes to meaningful items?",
+    description: "This helps us understand their priorities in ring selection",
+    options: [
+      { label: "Sentimental Value", value: "sentimental", description: "The story and meaning behind something matters more than its cost" },
+      { label: "Quality and Craftsmanship", value: "quality", description: "Appreciates fine materials, expert workmanship, and lasting value" },
+      { label: "Uniqueness and Rarity", value: "unique", description: "Values one-of-a-kind pieces, rare finds, and distinctive designs" },
+      { label: "Beauty and Aesthetics", value: "beauty", description: "Visual appeal is paramount, loves things that are simply beautiful" }
+    ]
+  }
+];
+
+// Quiz State
+let currentQuestion = 0;
+let answers = {};
+let selectedAnswer = null;
+
+// Initialize Quiz
+document.addEventListener('DOMContentLoaded', function() {
+  displayQuestion();
+});
+
+function displayQuestion() {
+  const question = quizQuestions[currentQuestion];
+  
+  // Update question content
+  document.getElementById('questionNumber').textContent = currentQuestion + 1;
+  document.getElementById('questionTitle').textContent = question.question;
+  document.getElementById('questionDescription').textContent = question.description;
+  
+  // Update progress
+  const progress = ((currentQuestion + 1) / (quizQuestions.length + 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('currentStep').textContent = currentQuestion + 1;
+  document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+  
+  // Display options
+  const optionsContainer = document.getElementById('questionOptions');
+  optionsContainer.innerHTML = '';
+  
+  question.options.forEach((option, index) => {
+    const optionElement = document.createElement('div');
+    optionElement.className = 'option-item';
+    optionElement.onclick = () => selectOption(option.value);
+    
+    optionElement.innerHTML = `
+      <div class="option-label">${option.label}</div>
+      <div class="option-description">${option.description}</div>
+    `;
+    
+    optionsContainer.appendChild(optionElement);
+  });
+  
+  // Update navigation buttons
+  document.getElementById('prevBtn').disabled = currentQuestion === 0;
+  document.getElementById('nextBtn').disabled = true;
+  
+  // Clear selection
+  selectedAnswer = null;
+}
+
+function selectOption(value) {
+  selectedAnswer = value;
+  
+  // Update visual selection
+  document.querySelectorAll('.option-item').forEach(item => {
+    item.classList.remove('selected');
+  });
+  event.target.closest('.option-item').classList.add('selected');
+  
+  // Enable next button
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (!selectedAnswer) return;
+  
+  // Save answer
+  answers[quizQuestions[currentQuestion].id] = selectedAnswer;
+  
+  if (currentQuestion < quizQuestions.length - 1) {
+    currentQuestion++;
+    selectedAnswer = null;
+    displayQuestion();
+  } else {
+    // Show email collection
+    showEmailSection();
+  }
+}
+
+function previousQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    selectedAnswer = answers[quizQuestions[currentQuestion].id] || null;
+    displayQuestion();
+    
+    // Restore selection if exists
+    if (selectedAnswer) {
+      document.querySelectorAll('.option-item').forEach((item, index) => {
+        if (quizQuestions[currentQuestion].options[index].value === selectedAnswer) {
+          item.classList.add('selected');
+        }
+      });
+      document.getElementById('nextBtn').disabled = false;
+    }
+  }
+}
+
+function showEmailSection() {
+  document.getElementById('questionSection').style.display = 'none';
+  document.getElementById('emailSection').style.display = 'block';
+  
+  // Update progress to show final step
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('currentStep').textContent = '9';
+  document.getElementById('progressPercent').textContent = '100%';
+}
+
+async function submitEmail(event) {
+  event.preventDefault();
+  const email = document.getElementById('emailInput').value;
+  
+  if (!email) return;
+  
+  // Show loading
+  document.getElementById('emailSection').style.display = 'none';
+  document.getElementById('loadingSection').style.display = 'block';
+  
+  try {
+    // Submit to Shopify and get results
+    const response = await fetch('/apps/ring-quiz/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email,
+        answers: answers
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      // Redirect to results page with token
+      window.location.href = `/pages/ring-results?token=${result.token}`;
+    } else {
+      alert('Something went wrong. Please try again.');
+      document.getElementById('loadingSection').style.display = 'none';
+      document.getElementById('emailSection').style.display = 'block';
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Something went wrong. Please try again.');
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('emailSection').style.display = 'block';
+  }
+}
+</script>

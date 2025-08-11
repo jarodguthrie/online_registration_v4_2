@@ -1,0 +1,797 @@
+{% comment %}
+Ring Results Page - Shows personalized recommendation
+Add this as a new page template in your Shopify theme
+{% endcomment %}
+
+{% assign token = request.url | split: 'token=' | last %}
+
+<div class="ring-results-container">
+  <style>
+    .ring-results-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 50%, #fef7cd 100%);
+      padding: 2rem 1rem;
+    }
+    
+    .results-header {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .results-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .results-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #111827;
+    }
+    
+    .share-btn {
+      padding: 0.5rem 1.5rem;
+      background: white;
+      border: 2px solid #fda4af;
+      border-radius: 25px;
+      color: #e11d48;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .share-btn:hover {
+      background: #fef2f2;
+      transform: translateY(-2px);
+    }
+    
+    .results-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .ring-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+    
+    .ring-header {
+      background: linear-gradient(135deg, #fef2f2, #fef7cd);
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .ring-icon {
+      width: 6rem;
+      height: 6rem;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ring-name {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 1rem;
+    }
+    
+    .ring-badges {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .badge {
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    .badge-primary {
+      background: #fecaca;
+      color: #991b1b;
+    }
+    
+    .badge-secondary {
+      background: #fcd34d;
+      color: #92400e;
+    }
+    
+    .ring-content {
+      padding: 2rem;
+    }
+    
+    .ring-image {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .ring-img {
+      width: 250px;
+      height: 250px;
+      object-fit: contain;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ring-features {
+      margin-bottom: 2rem;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    
+    .feature-item:nth-child(1) { background: #fef2f2; }
+    .feature-item:nth-child(2) { background: #fef7cd; }
+    .feature-item:nth-child(3) { background: #f9fafb; }
+    
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    
+    .feature-content strong {
+      color: #111827;
+      font-weight: 600;
+    }
+    
+    .feature-content p {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin: 0.25rem 0 0 0;
+    }
+    
+    .price-section {
+      background: linear-gradient(135deg, #111827, #374151);
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 15px;
+      margin-bottom: 1.5rem;
+    }
+    
+    .price-label {
+      color: #d1d5db;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .price-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+    
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    
+    .btn {
+      padding: 1rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      font-size: 1rem;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(225, 29, 72, 0.3);
+    }
+    
+    .btn-secondary {
+      background: white;
+      border: 2px solid #fda4af;
+      color: #e11d48;
+    }
+    
+    .btn-secondary:hover {
+      background: #fef2f2;
+      transform: translateY(-2px);
+    }
+    
+    .analysis-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .analysis-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 1.5rem;
+    }
+    
+    .personality-profile h4 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.75rem;
+    }
+    
+    .personality-description {
+      color: #6b7280;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    
+    .traits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.5rem;
+    }
+    
+    .trait-tag {
+      padding: 0.5rem 1rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 25px;
+      text-align: center;
+      color: #991b1b;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .reasoning-item {
+      padding: 1.5rem;
+      background: #f9fafb;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    
+    .reasoning-item h5 {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.75rem;
+    }
+    
+    .reasoning-item p {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+    
+    .tips-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0;
+    }
+    
+    .tip-number {
+      width: 24px;
+      height: 24px;
+      background: #fef2f2;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #e11d48;
+      margin-top: 0.125rem;
+    }
+    
+    .tip-text {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+    
+    .cta-section {
+      max-width: 800px;
+      margin: 3rem auto 0;
+    }
+    
+    .cta-card {
+      background: linear-gradient(135deg, #111827, #374151);
+      color: white;
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+    
+    .cta-title {
+      font-size: 1.75rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    
+    .cta-description {
+      color: #d1d5db;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .products-section {
+      margin-top: 3rem;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .products-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 2rem;
+    }
+    
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .product-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    
+    .product-info {
+      padding: 1.5rem;
+    }
+    
+    .product-title {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.5rem;
+    }
+    
+    .product-price {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #e11d48;
+      margin-bottom: 1rem;
+    }
+    
+    .product-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .product-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(225, 29, 72, 0.3);
+    }
+  </style>
+
+  <!-- Header -->
+  <div class="results-header">
+    <div class="results-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+        <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+      </svg>
+      <div class="results-title">Your Perfect Match</div>
+    </div>
+    <a href="#" class="share-btn" onclick="shareResults()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; margin-right: 0.5rem;">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+        <polyline points="16,6 12,2 8,6"/>
+        <line x1="12" y1="2" x2="12" y2="15"/>
+      </svg>
+      Share Results
+    </a>
+  </div>
+
+  <!-- Loading State -->
+  <div id="loadingState" style="text-align: center; padding: 3rem;">
+    <div style="border: 4px solid #f3f4f6; border-top: 4px solid #e11d48; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 1rem;"></div>
+    <p>Loading your personalized recommendation...</p>
+  </div>
+
+  <!-- Results Content -->
+  <div id="resultsContent" style="display: none;">
+    <div class="results-grid">
+      <!-- Ring Recommendation Card -->
+      <div class="ring-card">
+        <div class="ring-header">
+          <div class="ring-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+              <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+            </svg>
+          </div>
+          <h2 class="ring-name" id="ringName">Classic Solitaire in White Gold</h2>
+          <div class="ring-badges">
+            <span class="badge badge-primary" id="ringStyle">Classic Solitaire</span>
+            <span class="badge badge-secondary" id="personalityMatch">The Timeless Romantic</span>
+          </div>
+        </div>
+
+        <div class="ring-content">
+          <div class="ring-image">
+            <img id="ringImage" class="ring-img" src="" alt="Recommended Ring" />
+          </div>
+
+          <div class="ring-features">
+            <div class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+                <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+              </svg>
+              <div class="feature-content">
+                <strong id="stoneInfo">1.0 carat Diamond</strong>
+                <p id="stoneDescription">Classic brilliance that goes with everything</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+              </svg>
+              <div class="feature-content">
+                <strong id="metalInfo">White Gold</strong>
+                <p id="metalDescription">Complements cool undertones beautifully</p>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              <div class="feature-content">
+                <strong id="settingInfo">Classic Solitaire</strong>
+                <p id="settingDescription">Timeless elegance with a single diamond</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="price-section">
+            <p class="price-label">Estimated Price Range</p>
+            <p class="price-value" id="priceRange">$2,500 - $8,500</p>
+          </div>
+
+          <div class="action-buttons">
+            <div id="shopifyProductsContainer">
+              <!-- Shopify products will be populated here -->
+            </div>
+            <a href="#" class="btn btn-secondary" onclick="saveToFavorites()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; margin-right: 0.5rem;">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              Save to Favorites
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Section -->
+      <div>
+        <!-- Personality Analysis -->
+        <div class="analysis-card">
+          <h3 class="analysis-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            Personality Match
+          </h3>
+          
+          <div class="personality-profile">
+            <h4 id="personalityTitle">The Timeless Romantic</h4>
+            <p class="personality-description" id="personalityDescription">
+              Your partner values lasting beauty and classic elegance. They appreciate things that have stood the test of time and believe in the power of tradition.
+            </p>
+            
+            <div class="traits-grid" id="personalityTraits">
+              <!-- Traits will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Why This Ring -->
+        <div class="analysis-card">
+          <h3 class="analysis-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            Why This Ring?
+          </h3>
+          
+          <div id="reasoningContainer">
+            <!-- Reasoning will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Shopping Tips -->
+        <div class="analysis-card">
+          <h3 class="analysis-title">Shopping Tips</h3>
+          <ul class="tips-list" id="shoppingTips">
+            <!-- Tips will be populated by JavaScript -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Products from Shopify -->
+    <div class="products-section">
+      <h2 class="products-title">Perfect Matches from Our Collection</h2>
+      <div class="products-grid" id="recommendedProducts">
+        <!-- Products will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+      <div class="cta-card">
+        <h3 class="cta-title">Ready to Find Your Perfect Ring?</h3>
+        <p class="cta-description">
+          Schedule a consultation with our expert jewelers to see these recommendations in person and create the perfect engagement ring.
+        </p>
+        <div class="cta-buttons">
+          <a href="{{ settings.showroom_booking_link | default: '/pages/book-appointment' }}" class="btn btn-primary">
+            Book Showroom Visit
+          </a>
+          <a href="/pages/ring-quiz" class="btn btn-secondary">
+            Take Quiz Again
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const token = urlParams.get('token');
+  
+  if (!token) {
+    window.location.href = '/pages/ring-quiz';
+    return;
+  }
+
+  try {
+    // Fetch results from your webhook endpoint
+    const response = await fetch(`/apps/ring-quiz/results?token=${token}`);
+    const data = await response.json();
+    
+    if (data.success && data.recommendation) {
+      displayResults(data.recommendation);
+      loadRecommendedProducts(data.recommendation);
+    } else {
+      throw new Error('Results not found');
+    }
+  } catch (error) {
+    console.error('Error loading results:', error);
+    alert('Unable to load results. Please try taking the quiz again.');
+    window.location.href = '/pages/ring-quiz';
+  }
+});
+
+function displayResults(recommendation) {
+  // Hide loading, show content
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('resultsContent').style.display = 'block';
+  
+  // Populate basic info
+  document.getElementById('ringName').textContent = recommendation.ringName;
+  document.getElementById('ringStyle').textContent = recommendation.style;
+  document.getElementById('personalityMatch').textContent = recommendation.personalityMatch;
+  
+  // Set ring image
+  const ringImage = document.getElementById('ringImage');
+  ringImage.src = recommendation.image;
+  ringImage.onerror = function() {
+    // Fallback to placeholder if image fails to load
+    this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMTFkNDgiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTYgM2gxMmw0IDYtMTAgMTNMMiA5bDQtNnoiLz48L3N2Zz4=';
+  };
+  
+  // Populate features
+  document.getElementById('stoneInfo').textContent = recommendation.stone;
+  document.getElementById('stoneDescription').textContent = recommendation.stoneDescription;
+  document.getElementById('metalInfo').textContent = recommendation.metal;
+  document.getElementById('metalDescription').textContent = recommendation.metalDescription;
+  document.getElementById('settingInfo').textContent = recommendation.setting;
+  document.getElementById('settingDescription').textContent = recommendation.settingDescription;
+  document.getElementById('priceRange').textContent = recommendation.priceRange;
+  
+  // Populate personality profile
+  document.getElementById('personalityTitle').textContent = recommendation.personalityProfile.title;
+  document.getElementById('personalityDescription').textContent = recommendation.personalityProfile.description;
+  
+  const traitsContainer = document.getElementById('personalityTraits');
+  traitsContainer.innerHTML = '';
+  recommendation.personalityProfile.traits.forEach(trait => {
+    const traitElement = document.createElement('div');
+    traitElement.className = 'trait-tag';
+    traitElement.textContent = trait;
+    traitsContainer.appendChild(traitElement);
+  });
+  
+  // Populate reasoning
+  const reasoningContainer = document.getElementById('reasoningContainer');
+  reasoningContainer.innerHTML = '';
+  recommendation.reasoning.forEach(reason => {
+    const reasonElement = document.createElement('div');
+    reasonElement.className = 'reasoning-item';
+    reasonElement.innerHTML = `
+      <h5>${reason.aspect}</h5>
+      <p>${reason.explanation}</p>
+    `;
+    reasoningContainer.appendChild(reasonElement);
+  });
+  
+  // Populate shopping tips
+  const tipsContainer = document.getElementById('shoppingTips');
+  tipsContainer.innerHTML = '';
+  recommendation.shoppingTips.forEach((tip, index) => {
+    const tipElement = document.createElement('li');
+    tipElement.className = 'tip-item';
+    tipElement.innerHTML = `
+      <div class="tip-number">${index + 1}</div>
+      <p class="tip-text">${tip}</p>
+    `;
+    tipsContainer.appendChild(tipElement);
+  });
+}
+
+async function loadRecommendedProducts(recommendation) {
+  try {
+    // Build search query based on recommendation
+    const searchTerms = [
+      recommendation.style.toLowerCase(),
+      recommendation.metal.toLowerCase().replace(/\s+/g, '-'),
+      'engagement-ring'
+    ];
+    
+    // Fetch products from Shopify Search API
+    const searchQuery = searchTerms.join(' OR ');
+    const response = await fetch(`/search/suggest.json?q=${encodeURIComponent(searchQuery)}&resources[type]=product&resources[limit]=6`);
+    const searchData = await response.json();
+    
+    if (searchData.resources && searchData.resources.results && searchData.resources.results.products) {
+      const products = searchData.resources.results.products;
+      displayProducts(products);
+    }
+  } catch (error) {
+    console.error('Error loading recommended products:', error);
+  }
+}
+
+function displayProducts(products) {
+  const container = document.getElementById('recommendedProducts');
+  container.innerHTML = '';
+  
+  products.slice(0, 6).forEach(product => {
+    const productElement = document.createElement('div');
+    productElement.className = 'product-card';
+    
+    const price = product.price ? `$${(product.price / 100).toFixed(2)}` : 'Contact for Price';
+    const image = product.featured_image ? product.featured_image : '/assets/ring-placeholder.jpg';
+    
+    productElement.innerHTML = `
+      <img src="${image}" alt="${product.title}" class="product-image" />
+      <div class="product-info">
+        <h4 class="product-title">${product.title}</h4>
+        <p class="product-price">${price}</p>
+        <button class="product-btn" onclick="window.location.href='/products/${product.handle}'">
+          View Details
+        </button>
+      </div>
+    `;
+    
+    container.appendChild(productElement);
+  });
+
+  // Add a "View Similar Rings" button to the main card
+  const viewSimilarBtn = document.createElement('a');
+  viewSimilarBtn.href = `/collections/engagement-rings`;
+  viewSimilarBtn.className = 'btn btn-primary';
+  viewSimilarBtn.style.marginBottom = '0.75rem';
+  viewSimilarBtn.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; margin-right: 0.5rem;">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="M21 21l-4.35-4.35"/>
+    </svg>
+    View Similar Rings
+  `;
+  
+  document.getElementById('shopifyProductsContainer').appendChild(viewSimilarBtn);
+}
+
+function shareResults() {
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Perfect Ring Match',
+      text: 'Check out my personalized engagement ring recommendation!',
+      url: window.location.href
+    });
+  } else {
+    // Fallback - copy link to clipboard
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      alert('Link copied to clipboard!');
+    });
+  }
+}
+
+function saveToFavorites() {
+  // Add to Shopify customer wishlist or local storage
+  alert('Ring saved to your favorites! Sign up for an account to save permanently.');
+}
+</script>
