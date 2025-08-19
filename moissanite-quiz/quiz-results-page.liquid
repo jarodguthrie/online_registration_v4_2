@@ -1,0 +1,616 @@
+{% comment %}
+Moissanite Quiz Results Page
+Create this as a new Shopify page with template: page.quiz-results
+{% endcomment %}
+
+<div class="quiz-results-container">
+  <style>
+    .quiz-results-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #f1f5f9 100%);
+      padding: 2rem 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .results-header {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .results-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .results-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #111827;
+    }
+    
+    .brand-text {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.3);
+    }
+    
+    .btn-secondary {
+      background: white;
+      border: 2px solid #e5e7eb;
+      color: #374151;
+    }
+    
+    .btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+    
+    .results-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .results-header {
+        text-align: center;
+      }
+      
+      .action-buttons {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+    
+    .recommendation-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .card-header {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .ring-icon {
+      width: 5rem;
+      height: 5rem;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      border: 3px solid #1f2937;
+    }
+    
+    .ring-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+    
+    .ring-badges {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    
+    .card-content {
+      padding: 2rem;
+    }
+    
+    .spec-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .spec-item {
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .spec-title {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .spec-description {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    .spec-benefits {
+      color: #059669;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+    
+    .price-section {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+    }
+    
+    .price-label {
+      color: #d1d5db;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .price-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    
+    .cta-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .analysis-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .analysis-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 1.5rem;
+    }
+    
+    .personality-profile h4 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.75rem;
+    }
+    
+    .personality-description {
+      color: #6b7280;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    
+    .traits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+    }
+    
+    .trait-tag {
+      padding: 0.5rem 1rem;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      text-align: center;
+      color: #374151;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    
+    .reasoning-item {
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .reasoning-item h5 {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.75rem;
+    }
+    
+    .reasoning-item p {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+    
+    .final-cta {
+      max-width: 800px;
+      margin: 3rem auto 0;
+    }
+    
+    .final-cta-card {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: white;
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    
+    .final-cta-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    
+    .final-cta-description {
+      color: #d1d5db;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+    
+    .final-cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .highlight-text {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    
+    .loading-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    
+    .spinner {
+      border: 4px solid #f3f4f6;
+      border-top: 4px solid #1f2937;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+
+  <!-- Loading State -->
+  <div id="loadingState" class="loading-state">
+    <div class="spinner"></div>
+    <h2>Creating your personalized recommendation...</h2>
+    <p>Analyzing your preferences to find the perfect ring</p>
+  </div>
+
+  <!-- Results Content -->
+  <div id="resultsContent" style="display: none;">
+    <!-- Header -->
+    <div class="results-header">
+      <div class="results-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+        </svg>
+        <div class="results-title">Your Perfect <span class="brand-text">Ring Match</span></div>
+      </div>
+      <div class="action-buttons">
+        <a href="https://moissaniteengagementrings.com.au/pages/showroom-appointment" class="btn btn-primary">
+          Book Consultation
+        </a>
+        <a href="javascript:void(0)" onclick="shareResults()" class="btn btn-secondary">
+          Share Results
+        </a>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <!-- Ring Recommendation Card -->
+      <div class="recommendation-card">
+        <div class="card-header">
+          <div class="ring-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+            </svg>
+          </div>
+          <h2 class="ring-name" id="ringName">Perfect Ring Match</h2>
+          <div class="ring-badges">
+            <span class="badge" id="ringStyle">Style</span>
+            <span class="badge" id="personalityMatch">Personality</span>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div class="spec-grid">
+            <div class="spec-item">
+              <div class="spec-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+                </svg>
+                <span id="stoneName">Center Stone</span>
+              </div>
+              <p class="spec-description" id="stoneDescription">Stone description</p>
+              <p class="spec-benefits" id="stoneBenefits">Benefits</p>
+            </div>
+
+            <div class="spec-item">
+              <div class="spec-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+                </svg>
+                <span id="metalName">Metal</span>
+              </div>
+              <p class="spec-description" id="metalDescription">Metal description</p>
+            </div>
+
+            <div class="spec-item">
+              <div class="spec-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <span id="sizeName">Size</span>
+              </div>
+              <p class="spec-description" id="styleDescription">Setting description</p>
+            </div>
+          </div>
+
+          <div class="price-section">
+            <p class="price-label">Estimated Investment Range</p>
+            <p class="price-value" id="budgetRange">Budget Range</p>
+          </div>
+
+          <div class="cta-buttons">
+            <a href="#" id="shopLink" class="btn btn-primary" style="justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+              </svg>
+              Shop Similar Rings
+            </a>
+            <a href="https://moissaniteengagementrings.com.au/pages/showroom-appointment" class="btn btn-secondary" style="justify-content: center;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 2v4"/>
+                <path d="M16 2v4"/>
+                <rect width="18" height="18" x="3" y="4" rx="2"/>
+                <path d="M3 10h18"/>
+              </svg>
+              Book Showroom Visit
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis Section -->
+      <div>
+        <!-- Personality Analysis -->
+        <div class="analysis-card">
+          <h3 class="analysis-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+            Personality Match
+          </h3>
+          
+          <div class="personality-profile">
+            <h4 id="personalityTitle">Personality Type</h4>
+            <p class="personality-description" id="personalityDescription">
+              Description of personality match
+            </p>
+            
+            <div class="traits-grid" id="personalityTraits">
+              <!-- Traits populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Why This Ring -->
+        <div class="analysis-card">
+          <h3 class="analysis-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            Why This Ring?
+          </h3>
+          
+          <div id="reasoningContainer">
+            <!-- Reasoning populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Call to Action -->
+    <div class="final-cta">
+      <div class="final-cta-card">
+        <h3 class="final-cta-title">Ready to See Your Perfect Ring?</h3>
+        <p class="final-cta-description">
+          Book a consultation with our <span class="highlight-text">Melbourne showroom experts</span> to see these recommendations in person. 
+          We offer personalized service, custom design options, and <span class="highlight-text">lifetime warranties</span> on all our rings.
+        </p>
+        <div class="final-cta-buttons">
+          <a href="https://moissaniteengagementrings.com.au/pages/showroom-appointment" class="btn btn-primary">
+            Book Consultation Now
+          </a>
+          <a href="https://moissaniteengagementrings.com.au/collections/all" class="btn" style="background: white; color: #1f2937;">
+            Browse All Rings
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Get data from URL parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const encodedData = urlParams.get('data');
+  
+  if (!encodedData) {
+    // Try to get from localStorage as fallback
+    const storedResults = localStorage.getItem('moissanite_quiz_results');
+    if (storedResults) {
+      const data = JSON.parse(storedResults);
+      displayResults(data.recommendation);
+    } else {
+      // Redirect to quiz if no data found
+      window.location.href = 'https://moissaniteengagementrings.com.au/pages/ring-quiz';
+      return;
+    }
+  } else {
+    try {
+      const data = JSON.parse(atob(encodedData));
+      displayResults(data.recommendation);
+    } catch (error) {
+      console.error('Error parsing results data:', error);
+      window.location.href = 'https://moissaniteengagementrings.com.au/pages/ring-quiz';
+    }
+  }
+});
+
+function displayResults(recommendation) {
+  // Hide loading, show results
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('resultsContent').style.display = 'block';
+  
+  // Populate basic info
+  document.getElementById('ringName').textContent = recommendation.ringName;
+  document.getElementById('ringStyle').textContent = recommendation.style;
+  document.getElementById('personalityMatch').textContent = recommendation.personalityMatch;
+  
+  // Populate specifications
+  document.getElementById('stoneName').textContent = recommendation.stone;
+  document.getElementById('stoneDescription').textContent = recommendation.stoneDescription;
+  document.getElementById('stoneBenefits').textContent = recommendation.stoneBenefits;
+  
+  document.getElementById('metalName').textContent = recommendation.metal;
+  document.getElementById('metalDescription').textContent = recommendation.metalDescription;
+  
+  document.getElementById('sizeName').textContent = recommendation.size;
+  document.getElementById('styleDescription').textContent = recommendation.styleDescription;
+  
+  document.getElementById('budgetRange').textContent = recommendation.budget;
+  
+  // Set shop link
+  if (recommendation.productLinks && recommendation.productLinks.length > 0) {
+    document.getElementById('shopLink').href = recommendation.productLinks[0];
+  }
+  
+  // Populate personality profile
+  document.getElementById('personalityTitle').textContent = recommendation.personalityProfile.title;
+  document.getElementById('personalityDescription').textContent = recommendation.personalityProfile.description;
+  
+  const traitsContainer = document.getElementById('personalityTraits');
+  traitsContainer.innerHTML = '';
+  recommendation.personalityProfile.traits.forEach(trait => {
+    const traitElement = document.createElement('div');
+    traitElement.className = 'trait-tag';
+    traitElement.textContent = trait;
+    traitsContainer.appendChild(traitElement);
+  });
+  
+  // Populate reasoning
+  const reasoningContainer = document.getElementById('reasoningContainer');
+  reasoningContainer.innerHTML = '';
+  recommendation.reasoning.forEach(reason => {
+    const reasonElement = document.createElement('div');
+    reasonElement.className = 'reasoning-item';
+    reasonElement.innerHTML = `
+      <h5>${reason.aspect}</h5>
+      <p>${reason.explanation}</p>
+    `;
+    reasoningContainer.appendChild(reasonElement);
+  });
+}
+
+function shareResults() {
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Perfect Ring Match - Moissanite Engagement Rings',
+      text: 'Check out my personalized engagement ring recommendation!',
+      url: window.location.href
+    });
+  } else {
+    // Fallback - copy link to clipboard
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      alert('Link copied to clipboard!');
+    }).catch(() => {
+      alert('Please copy this link to share: ' + window.location.href);
+    });
+  }
+}
+</script>

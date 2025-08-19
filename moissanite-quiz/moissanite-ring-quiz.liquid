@@ -1,0 +1,844 @@
+{% comment %}
+Moissanite Ring Finder Quiz - Custom Shopify Page
+Specifically designed for moissaniteengagementrings.com.au
+{% endcomment %}
+
+<div id="moissanite-quiz-app" class="moissanite-quiz-container">
+  <style>
+    .moissanite-quiz-container {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #f1f5f9 100%);
+      padding: 2rem 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .quiz-header {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      text-align: center;
+    }
+    
+    .quiz-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    
+    .quiz-title {
+      font-size: 2.5rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #1f2937, #374151);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .quiz-subtitle {
+      color: #6b7280;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .brand-highlight {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+    
+    .quiz-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .quiz-progress {
+      height: 6px;
+      background: #f3f4f6;
+      position: relative;
+    }
+    
+    .quiz-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #1f2937, #374151);
+      transition: width 0.3s ease;
+    }
+    
+    .question-header {
+      text-align: center;
+      padding: 2.5rem 2rem 2rem;
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    }
+    
+    .question-number {
+      width: 4rem;
+      height: 4rem;
+      background: white;
+      border: 3px solid #1f2937;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #1f2937;
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.1);
+    }
+    
+    .question-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+    
+    .question-description {
+      color: #6b7280;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    
+    .question-options {
+      padding: 2rem;
+    }
+    
+    .option-item {
+      margin-bottom: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    
+    .option-item:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .option-item.selected {
+      border-color: #1f2937;
+      background: #f8fafc;
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.1);
+    }
+    
+    .option-label {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+    
+    .option-description {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    .quiz-navigation {
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e5e7eb;
+      background: #fafafa;
+    }
+    
+    .quiz-btn {
+      padding: 0.875rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      font-size: 1rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .quiz-btn-primary {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: white;
+    }
+    
+    .quiz-btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.3);
+    }
+    
+    .quiz-btn-secondary {
+      background: white;
+      border: 2px solid #e5e7eb;
+      color: #6b7280;
+    }
+    
+    .quiz-btn-secondary:hover:not(:disabled) {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+    
+    .quiz-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .email-section {
+      background: linear-gradient(135deg, #1f2937, #374151);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    
+    .email-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    
+    .email-description {
+      color: #d1d5db;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .email-form {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    .email-input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+    
+    .results-section {
+      display: none;
+    }
+    
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    
+    .spinner {
+      border: 4px solid #f3f4f6;
+      border-top: 4px solid #1f2937;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .progress-text {
+      text-align: center;
+      color: #6b7280;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    
+    .moissanite-benefits {
+      background: #f8fafc;
+      padding: 2rem;
+      margin-top: 2rem;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .benefits-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    
+    .benefit-item {
+      text-align: center;
+      padding: 1rem;
+    }
+    
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 0.75rem;
+      color: #1f2937;
+    }
+    
+    .benefit-title {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 0.5rem;
+    }
+    
+    .benefit-description {
+      color: #6b7280;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    
+    @media (max-width: 768px) {
+      .quiz-title {
+        font-size: 2rem;
+      }
+      
+      .question-title {
+        font-size: 1.5rem;
+      }
+      
+      .quiz-navigation {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .quiz-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+
+  <!-- Quiz Header -->
+  <div class="quiz-header">
+    <div class="quiz-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 3h12l4 6-10 13L2 9l4-6z"/>
+        <path d="M11 3 8 9l4 13 4-13-3-6"/>
+      </svg>
+      <h1 class="quiz-title">Perfect Ring Finder</h1>
+    </div>
+    <p class="quiz-subtitle">
+      Discover your ideal <span class="brand-highlight">moissanite or lab-diamond</span> engagement ring based on your personality and preferences
+    </p>
+  </div>
+
+  <!-- Quiz Container -->
+  <div class="quiz-card">
+    <!-- Progress Bar -->
+    <div class="quiz-progress">
+      <div class="quiz-progress-bar" id="progressBar" style="width: 12.5%"></div>
+    </div>
+    <div class="progress-text">
+      <span id="currentStep">1</span> of 8 • <span id="progressPercent">13%</span> Complete
+    </div>
+
+    <!-- Question Section -->
+    <div id="questionSection">
+      <div class="question-header">
+        <div class="question-number" id="questionNumber">1</div>
+        <h2 class="question-title" id="questionTitle">How would you describe your partner's overall personality?</h2>
+        <p class="question-description" id="questionDescription">This helps us match their character to the perfect ring style</p>
+      </div>
+
+      <div class="question-options" id="questionOptions">
+        <!-- Options will be populated by JavaScript -->
+      </div>
+
+      <div class="quiz-navigation">
+        <button class="quiz-btn quiz-btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>
+          ← Previous
+        </button>
+        <button class="quiz-btn quiz-btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+          Next →
+        </button>
+      </div>
+    </div>
+
+    <!-- Email Collection Section -->
+    <div id="emailSection" class="email-section" style="display: none;">
+      <h2 class="email-title">Get Your Personalized Ring Recommendation</h2>
+      <p class="email-description">
+        Enter your email to receive your detailed moissanite or lab-diamond ring recommendation. We'll also send you exclusive access to book a consultation with our Melbourne showroom experts.
+      </p>
+      <form class="email-form" onsubmit="submitEmail(event)">
+        <input 
+          type="email" 
+          class="email-input" 
+          id="emailInput" 
+          placeholder="Enter your email address" 
+          required 
+        />
+        <button type="submit" class="quiz-btn quiz-btn-primary" style="width: 100%;">
+          Get My Ring Match →
+        </button>
+      </form>
+    </div>
+
+    <!-- Loading Section -->
+    <div id="loadingSection" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Creating your personalized ring recommendation...</p>
+    </div>
+  </div>
+
+  <!-- Moissanite Benefits Section -->
+  <div class="moissanite-benefits">
+    <h3 class="benefits-title">Why Choose Moissanite or Lab-Diamonds?</h3>
+    <div class="benefits-grid">
+      <div class="benefit-item">
+        <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <div class="benefit-title">Shines Brighter</div>
+        <div class="benefit-description">Moissanite has higher refractive index than diamonds, creating more fire and brilliance</div>
+      </div>
+      <div class="benefit-item">
+        <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+        </svg>
+        <div class="benefit-title">Ethically Sourced</div>
+        <div class="benefit-description">Lab-grown gemstones eliminate ethical concerns about mining practices</div>
+      </div>
+      <div class="benefit-item">
+        <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8 12l2 2 4-4"/>
+        </svg>
+        <div class="benefit-title">Lifetime Warranty</div>
+        <div class="benefit-description">9.25/10 hardness rating with lifetime stone warranty for peace of mind</div>
+      </div>
+      <div class="benefit-item">
+        <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"/>
+          <path d="M2 7h20l-2 5H4l-2-5z"/>
+          <path d="M12 22V7"/>
+        </svg>
+        <div class="benefit-title">Exceptional Value</div>
+        <div class="benefit-description">Get the ring of your dreams without compromising on quality or beauty</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Moissanite Quiz Questions Data - Customized for the business
+const quizQuestions = [
+  {
+    id: "personality_type",
+    question: "How would you describe your partner's overall personality?",
+    description: "This helps us match their character to the perfect ring style",
+    options: [
+      { label: "Classic and Timeless", value: "classic", description: "Appreciates traditional elegance and lasting beauty" },
+      { label: "Modern and Sophisticated", value: "modern", description: "Loves contemporary design and clean lines" },
+      { label: "Unique and Creative", value: "unique", description: "Values individuality and artistic expression" },
+      { label: "Romantic and Feminine", value: "romantic", description: "Drawn to delicate details and soft beauty" }
+    ]
+  },
+  {
+    id: "lifestyle",
+    question: "What best describes your partner's daily lifestyle?",
+    description: "This affects the practical aspects of ring choice for daily wear",
+    options: [
+      { label: "Active and Hands-On", value: "active", description: "Sports, outdoor activities, or manual work - needs durable settings" },
+      { label: "Professional Office Environment", value: "professional", description: "Desk work, meetings, formal settings - appreciates classic elegance" },
+      { label: "Creative and Artistic", value: "creative", description: "Design, arts, or creative fields - values unique expression" },
+      { label: "Social and Event-Focused", value: "social", description: "Frequent social events, enjoys being noticed and admired" }
+    ]
+  },
+  {
+    id: "attention_preference",
+    question: "How does your partner feel about attention and compliments?",
+    description: "This influences the size and prominence of the center stone",
+    options: [
+      { label: "Loves Being the Center of Attention", value: "loves_attention", description: "Confident, enjoys compliments, comfortable with statement pieces" },
+      { label: "Appreciates Subtle Recognition", value: "some_attention", description: "Enjoys beauty but prefers understated elegance" },
+      { label: "Values Privacy and Discretion", value: "private", description: "Prefers meaningful, personal significance over public display" },
+      { label: "Wants to Make a Statement", value: "statement", description: "Bold personality, enjoys unique and eye-catching designs" }
+    ]
+  },
+  {
+    id: "style_preference",
+    question: "Which describes your partner's fashion and style sense?",
+    description: "Their clothing style often reflects their jewelry preferences",
+    options: [
+      { label: "Minimalist and Clean", value: "minimalist", description: "Simple lines, quality over quantity, neutral colors" },
+      { label: "Glamorous and Luxurious", value: "glamorous", description: "Loves sparkle, luxury brands, makes bold fashion statements" },
+      { label: "Boho and Vintage-Inspired", value: "vintage", description: "Unique pieces, vintage finds, mixed textures and styles" },
+      { label: "Trendy and Fashion-Forward", value: "trendy", description: "Follows latest trends, loves trying new styles" }
+    ]
+  },
+  {
+    id: "stone_preference",
+    question: "What type of center stone would appeal most to your partner?",
+    description: "Choose between our premium moissanite and lab-diamond options",
+    options: [
+      { label: "Brilliant Moissanite", value: "moissanite", description: "Superior fire and brilliance, ethical and budget-friendly" },
+      { label: "Lab-Grown Diamond", value: "lab_diamond", description: "Traditional diamond look, ethically created, excellent value" },
+      { label: "Colored Gemstone", value: "colored", description: "Sapphire, emerald, or other colored stones for uniqueness" },
+      { label: "I'm Not Sure", value: "unsure", description: "Help me choose based on personality and preferences" }
+    ]
+  },
+  {
+    id: "skin_tone",
+    question: "What best describes your partner's skin tone?",
+    description: "This helps us recommend the most flattering metal choice",
+    options: [
+      { label: "Fair/Light Complexion", value: "fair", description: "Light skin that looks great with cooler metal tones" },
+      { label: "Medium/Olive Complexion", value: "medium", description: "Medium skin with warm or neutral undertones" },
+      { label: "Warm/Golden Complexion", value: "warm", description: "Warm undertones that complement gold beautifully" },
+      { label: "Deep/Rich Complexion", value: "deep", description: "Rich skin tone that looks stunning with any metal" }
+    ]
+  },
+  {
+    id: "ring_size_preference",
+    question: "What size center stone do you think would suit your partner?",
+    description: "Based on their hand size, style, and comfort preferences",
+    options: [
+      { label: "Delicate and Subtle (0.5-1ct equivalent)", value: "delicate", description: "Elegant and understated, perfect for smaller hands or modest preferences" },
+      { label: "Classic and Balanced (1-1.5ct equivalent)", value: "classic", description: "Traditional size that balances beauty with practicality" },
+      { label: "Bold and Noticeable (1.5-2ct equivalent)", value: "bold", description: "Makes a statement while remaining elegant and wearable" },
+      { label: "Show-Stopping (2ct+ equivalent)", value: "showstopper", description: "Maximum impact for those who love to shine and stand out" }
+    ]
+  },
+  {
+    id: "budget_range",
+    question: "What's your comfortable budget range for the perfect ring?",
+    description: "This helps us recommend options that fit your investment level",
+    options: [
+      { label: "Under $1,500", value: "budget", description: "Excellent moissanite options with beautiful settings" },
+      { label: "$1,500 - $3,000", value: "moderate", description: "Premium moissanite or smaller lab-diamonds with quality settings" },
+      { label: "$3,000 - $6,000", value: "premium", description: "Large moissanite or quality lab-diamonds with intricate designs" },
+      { label: "$6,000+", value: "luxury", description: "Our finest lab-diamonds and most elaborate custom settings" }
+    ]
+  }
+];
+
+// Quiz State
+let currentQuestion = 0;
+let answers = {};
+let selectedAnswer = null;
+
+// Initialize Quiz
+document.addEventListener('DOMContentLoaded', function() {
+  displayQuestion();
+});
+
+function displayQuestion() {
+  const question = quizQuestions[currentQuestion];
+  
+  // Update question content
+  document.getElementById('questionNumber').textContent = currentQuestion + 1;
+  document.getElementById('questionTitle').textContent = question.question;
+  document.getElementById('questionDescription').textContent = question.description;
+  
+  // Update progress
+  const progress = ((currentQuestion + 1) / (quizQuestions.length + 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('currentStep').textContent = currentQuestion + 1;
+  document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+  
+  // Display options
+  const optionsContainer = document.getElementById('questionOptions');
+  optionsContainer.innerHTML = '';
+  
+  question.options.forEach((option, index) => {
+    const optionElement = document.createElement('div');
+    optionElement.className = 'option-item';
+    optionElement.onclick = () => selectOption(option.value);
+    
+    optionElement.innerHTML = `
+      <div class="option-label">${option.label}</div>
+      <div class="option-description">${option.description}</div>
+    `;
+    
+    optionsContainer.appendChild(optionElement);
+  });
+  
+  // Update navigation buttons
+  document.getElementById('prevBtn').disabled = currentQuestion === 0;
+  document.getElementById('nextBtn').disabled = true;
+  
+  // Clear selection
+  selectedAnswer = null;
+}
+
+function selectOption(value) {
+  selectedAnswer = value;
+  
+  // Update visual selection
+  document.querySelectorAll('.option-item').forEach(item => {
+    item.classList.remove('selected');
+  });
+  event.target.closest('.option-item').classList.add('selected');
+  
+  // Enable next button
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  if (!selectedAnswer) return;
+  
+  // Save answer
+  answers[quizQuestions[currentQuestion].id] = selectedAnswer;
+  
+  if (currentQuestion < quizQuestions.length - 1) {
+    currentQuestion++;
+    selectedAnswer = null;
+    displayQuestion();
+  } else {
+    // Show email collection
+    showEmailSection();
+  }
+}
+
+function previousQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    selectedAnswer = answers[quizQuestions[currentQuestion].id] || null;
+    displayQuestion();
+    
+    // Restore selection if exists
+    if (selectedAnswer) {
+      document.querySelectorAll('.option-item').forEach((item, index) => {
+        if (quizQuestions[currentQuestion].options[index].value === selectedAnswer) {
+          item.classList.add('selected');
+        }
+      });
+      document.getElementById('nextBtn').disabled = false;
+    }
+  }
+}
+
+function showEmailSection() {
+  document.getElementById('questionSection').style.display = 'none';
+  document.getElementById('emailSection').style.display = 'block';
+  
+  // Update progress to show final step
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('currentStep').textContent = '8';
+  document.getElementById('progressPercent').textContent = '100%';
+}
+
+async function submitEmail(event) {
+  event.preventDefault();
+  const email = document.getElementById('emailInput').value;
+  
+  if (!email) return;
+  
+  // Show loading
+  document.getElementById('emailSection').style.display = 'none';
+  document.getElementById('loadingSection').style.display = 'block';
+  
+  try {
+    // Calculate recommendation
+    const recommendation = calculateRecommendation(answers);
+    
+    // Store results locally
+    const resultsData = {
+      email: email,
+      answers: answers,
+      recommendation: recommendation,
+      timestamp: new Date().toISOString()
+    };
+    
+    localStorage.setItem('moissanite_quiz_results', JSON.stringify(resultsData));
+    
+    // Redirect to results page with encoded data
+    const encodedData = btoa(JSON.stringify({
+      email: email,
+      recommendation: recommendation
+    }));
+    
+    // Redirect to your website's results page
+    window.location.href = `https://moissaniteengagementrings.com.au/pages/quiz-results?data=${encodedData}`;
+    
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Something went wrong. Please try again.');
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('emailSection').style.display = 'block';
+  }
+}
+
+function calculateRecommendation(answers) {
+  const personalityType = answers.personality_type || 'classic';
+  const lifestyle = answers.lifestyle || 'professional';
+  const stonePreference = answers.stone_preference || 'moissanite';
+  const skinTone = answers.skin_tone || 'fair';
+  const sizePreference = answers.ring_size_preference || 'classic';
+  const budgetRange = answers.budget_range || 'moderate';
+  const attentionPref = answers.attention_preference || 'some_attention';
+  const stylePreference = answers.style_preference || 'minimalist';
+
+  // Ring style recommendations
+  const styleMap = {
+    classic: { name: "Classic Solitaire", description: "Timeless six-prong setting that showcases the stone beautifully" },
+    modern: { name: "Modern Bezel Setting", description: "Contemporary design with clean lines and secure stone setting" },
+    unique: { name: "Vintage-Inspired Halo", description: "Art deco details with a halo of smaller stones for extra sparkle" },
+    romantic: { name: "Pavé Band Solitaire", description: "Delicate pavé diamonds along the band for romantic sparkle" }
+  };
+
+  // Stone recommendations
+  const stoneMap = {
+    moissanite: { 
+      name: "Premium Moissanite", 
+      description: "Brilliant fire and scintillation, more sparkly than diamonds",
+      benefits: "Ethically created, budget-friendly, lifetime warranty"
+    },
+    lab_diamond: { 
+      name: "Lab-Grown Diamond", 
+      description: "Identical to mined diamonds but ethically created",
+      benefits: "Traditional diamond beauty, conflict-free, excellent value"
+    },
+    colored: { 
+      name: "Colored Sapphire", 
+      description: "Unique colored gemstone for a distinctive look",
+      benefits: "Rare beauty, meaningful symbolism, excellent durability"
+    },
+    unsure: { 
+      name: "Premium Moissanite", 
+      description: "Perfect balance of beauty, ethics, and value",
+      benefits: "Most popular choice, brilliant sparkle, lifetime warranty"
+    }
+  };
+
+  // Metal recommendations based on skin tone
+  const metalMap = {
+    fair: { name: "White Gold", description: "Cool-toned metal that complements fair skin beautifully" },
+    medium: { name: "Rose Gold", description: "Warm pink metal that enhances medium skin tones" },
+    warm: { name: "Yellow Gold", description: "Classic warm gold that complements golden undertones" },
+    deep: { name: "Platinum", description: "Premium white metal that looks stunning on rich skin tones" }
+  };
+
+  // Size recommendations
+  const sizeMap = {
+    delicate: "0.5-1 carat equivalent",
+    classic: "1-1.5 carat equivalent", 
+    bold: "1.5-2 carat equivalent",
+    showstopper: "2+ carat equivalent"
+  };
+
+  // Budget-based recommendations
+  const budgetMap = {
+    budget: "$800 - $1,500",
+    moderate: "$1,500 - $3,000",
+    premium: "$3,000 - $6,000", 
+    luxury: "$6,000+"
+  };
+
+  const style = styleMap[personalityType];
+  const stone = stoneMap[stonePreference];
+  const metal = metalMap[skinTone];
+  const size = sizeMap[sizePreference];
+  const budget = budgetMap[budgetRange];
+
+  // Generate personality profiles
+  const personalityProfiles = {
+    classic: {
+      title: "The Timeless Classic",
+      description: "Your partner values enduring beauty and traditional elegance. They appreciate quality craftsmanship and designs that will look beautiful for decades to come.",
+      traits: ["Classic", "Elegant", "Traditional", "Quality-Focused"]
+    },
+    modern: {
+      title: "The Modern Sophisticate", 
+      description: "Your partner loves clean lines, contemporary design, and sophisticated simplicity. They appreciate innovation while maintaining timeless appeal.",
+      traits: ["Modern", "Sophisticated", "Minimalist", "Quality-Conscious"]
+    },
+    unique: {
+      title: "The Creative Individual",
+      description: "Your partner values uniqueness and personal expression. They love pieces that tell a story and reflect their individual personality and creativity.",
+      traits: ["Creative", "Unique", "Artistic", "Individual"]
+    },
+    romantic: {
+      title: "The Romantic Dreamer",
+      description: "Your partner is drawn to romantic details, delicate beauty, and meaningful symbolism. They appreciate feminine touches and sentimental value.",
+      traits: ["Romantic", "Feminine", "Sentimental", "Detail-Oriented"]
+    }
+  };
+
+  // Generate specific product links based on recommendation
+  let productLinks = [];
+  const baseUrl = "https://moissaniteengagementrings.com.au";
+  
+  if (stonePreference === 'moissanite') {
+    productLinks = [
+      `${baseUrl}/collections/moissanite-engagement-rings`,
+      `${baseUrl}/products/oval-solitaire-moissanite-engagement-ring`,
+      `${baseUrl}/products/oval-4-claw-half-pave-hidden-halo-moissanite-engagement-ring-ready-to-ship`
+    ];
+  } else if (stonePreference === 'lab_diamond') {
+    productLinks = [
+      `${baseUrl}/collections/lab-diamond-engagement-rings`,
+      `${baseUrl}/collections/all`
+    ];
+  } else {
+    productLinks = [
+      `${baseUrl}/collections/all`,
+      `${baseUrl}/collections/moissanite-engagement-rings`
+    ];
+  }
+
+  return {
+    ringName: `${size} ${stone.name} ${style.name} in ${metal.name}`,
+    style: style.name,
+    styleDescription: style.description,
+    personalityMatch: personalityProfiles[personalityType].title,
+    stone: stone.name,
+    stoneDescription: stone.description,
+    stoneBenefits: stone.benefits,
+    metal: metal.name,
+    metalDescription: metal.description,
+    size: size,
+    budget: budget,
+    personalityProfile: personalityProfiles[personalityType],
+    productLinks: productLinks,
+    showroomBookingLink: `${baseUrl}/pages/showroom-appointment`,
+    shopAllLink: `${baseUrl}/collections/all`,
+    reasoning: [
+      {
+        aspect: "Style Match",
+        explanation: `The ${style.name} perfectly complements their ${personalityType} personality and ${lifestyle} lifestyle.`
+      },
+      {
+        aspect: "Stone Choice",
+        explanation: `${stone.name} offers ${stone.benefits.toLowerCase()} while providing the beauty they'll love.`
+      },
+      {
+        aspect: "Metal Selection", 
+        explanation: `${metal.name} ${metal.description.toLowerCase()} for the most flattering appearance.`
+      },
+      {
+        aspect: "Size & Budget",
+        explanation: `The ${size} size fits their ${attentionPref.replace('_', ' ')} preference within the ${budget} range.`
+      }
+    ]
+  };
+}
+</script>
